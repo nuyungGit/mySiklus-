@@ -19,7 +19,7 @@ Pemilihan tumpukan teknologi didasarkan pada kebutuhan aplikasi seluler modern y
 | **Mesin NLP / IR** | **TF-IDF & Cosine Similarity** | Dart Native | Algoritma *Vector Space Model* mandiri di sisi klien untuk mengubah kueri keluhan pengguna menjadi vektor bobot kata dan mencocokkannya dengan korpus literatur Fiqh. |
 | **Pra-pemrosesan Teks** | **TextPreprocessor (Dart)** | Kustom | Modul pembersih teks bahasa Indonesia: *Case Folding*, *Punctuation Stripper*, *Stopwords Filter*, dan *Stemming* pemotong imbuhan dasar. |
 | **UI & Kalender** | **TableCalendar** | `^3.1.2` | Komponen kalender interaktif yang dikustomisasi dengan *cell builder* multi-warna (Merah Muda Lembut untuk Haid dan Hijau Daun untuk Masa Suci). |
-| **Tipografi & Desain** | **Google Fonts (Plus Jakarta Sans)** | `^6.2.1` | Tipografi modern elegan yang dipadukan dengan palet warna bernuansa feminin (*Dusty Rose*, *Sage Green*, *Soft Mauve*, dan *Cream Background*). |
+| **Tipografi & Desain** | **Google Fonts (Nunito)** | `^6.2.1` | Tipografi modern lembut (*Nunito*) yang dipadukan dengan palet warna pastel feminin (*Dusty Rose* `#B5838D`, *Pastel Pink*, *Soft Lilac*, dan latar *Muted Lavender Gray* `#F4F3F6`). |
 | **Persistensi Lokal** | **SharedPreferences** | `^2.2.3` | Menyimpan preferensi pengguna, status sesi login lokal, dan *flag* penggunaan mode tamu (*guest mode*). |
 | **Format & Lokalisasi** | **Intl** | `^0.19.0` | Format penanggalan dan lokalisasi bahasa Indonesia baku (`id_ID`) untuk tanggal kalender dan riwayat siklus. |
 
@@ -44,7 +44,7 @@ flowchart LR
 
 | ID Task | Nama Task | Prioritas | Estimasi | Status | File Tautan |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **TSK-101** | Setup Environment & Verifikasi Flutter SDK | High | 1 Hari | `[ ]` | Panduan PATH |
+| **TSK-101** | Setup Environment & Verifikasi Flutter SDK | High | 1 Hari | `[x]` Selesai | Panduan PATH |
 | **TSK-102** | Inisialisasi Proyek Mobile & Arsitektur Clean Architecture | High | 1 Hari | `[x]` Selesai | [pubspec.yaml](file:///c:/Users/user/Documents/semester%207/mySiklus/pubspec.yaml) |
 | **TSK-103** | Konfigurasi Proyek Supabase BaaS & Service Wrapper | High | 1 Hari | `[x]` Selesai | [supabase_service.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/core/services/supabase_service.dart) |
 | **TSK-104** | Eksekusi Migrasi Skema Basis Data & Konfigurasi RLS | High | 1 Hari | `[x]` Selesai | [001_initial_schema.sql](file:///c:/Users/user/Documents/semester%207/mySiklus/supabase/migrations/001_initial_schema.sql) |
@@ -61,10 +61,10 @@ flowchart LR
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **TSK-201** | Model Data Siklus (`CycleModel`) & Helper Logika Durasi | High | 2 Hari | `[x]` Selesai | [cycle_model.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/cycle/data/models/cycle_model.dart) |
 | **TSK-202** | State Management Siklus (Riverpod `CycleNotifier`) | High | 2 Hari | `[x]` Selesai | [cycle_provider.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/cycle/presentation/providers/cycle_provider.dart) |
-| **TSK-203** | UI Dashboard: Status Aktif Hari Ini & Tombol Interaktif | High | 2 Hari | `[x]` Selesai | [dashboard_screen.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/cycle/presentation/screens/dashboard_screen.dart) |
-| **TSK-204** | Logika Algoritmik Counter Masa Suci (Ambang 15 Hari Fiqh) | High | 1 Hari | `[x]` Selesai | [dashboard_screen.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/cycle/presentation/screens/dashboard_screen.dart) |
+| **TSK-203** | UI Beranda: Status Aktif Hari Ini & Tombol Interaktif | High | 2 Hari | `[x]` Selesai | [home_screen.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/cycle/screens/home_screen.dart) |
+| **TSK-204** | Logika Algoritmik Counter Masa Suci (Ambang 15 Hari Fiqh) | High | 1 Hari | `[x]` Selesai | [home_screen.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/cycle/screens/home_screen.dart) |
 | **TSK-205** | Integrasi `table_calendar` dengan Visual Multi-Warna | High | 2 Hari | `[x]` Selesai | [calendar_screen.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/cycle/presentation/screens/calendar_screen.dart) |
-| **TSK-206** | Halaman Statistik Siklus & Riwayat Durasi Haid | Medium | 2 Hari | `[x]` Selesai | [dashboard_screen.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/cycle/presentation/screens/dashboard_screen.dart) |
+| **TSK-206** | Halaman Statistik Siklus & Riwayat Durasi Haid | Medium | 2 Hari | `[x]` Selesai | [home_screen.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/cycle/screens/home_screen.dart) |
 | **TSK-207** | Validasi Input Logika Fiqh (Anti-tumpang tindih tanggal) | Medium | 1 Hari | `[x]` Selesai | [cycle_provider.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/cycle/presentation/providers/cycle_provider.dart) |
 
 ---
@@ -79,7 +79,7 @@ flowchart LR
 | **TSK-303** | Modul Text Preprocessing di Dart (Case Folding, Stopwords, Stemming) | High | 2 Hari | `[x]` Selesai | [text_preprocessor.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/fiqh/domain/nlp/text_preprocessor.dart) |
 | **TSK-304** | Implementasi Mesin Pembobotan TF-IDF di Dart | High | 2 Hari | `[x]` Selesai | [tfidf_engine.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/fiqh/domain/nlp/tfidf_engine.dart) |
 | **TSK-305** | Implementasi Kalkulasi Sudut Kemiripan (Cosine Similarity) | High | 1 Hari | `[x]` Selesai | [tfidf_engine.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/fiqh/domain/nlp/tfidf_engine.dart) |
-| **TSK-306** | UI Halaman Pencarian Pintar Fiqh (Search Bar & Result Cards) | High | 2 Hari | `[x]` Selesai | [fiqh_search_screen.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/fiqh/presentation/screens/fiqh_search_screen.dart) |
+| **TSK-306** | UI Halaman Pencarian Pintar Fiqh (Search Bar, FAQ, & Menu Grid termasuk **Qada' Puasa**) | High | 2 Hari | `[x]` Selesai | [fiqh_search_screen.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/fiqh/presentation/screens/fiqh_search_screen.dart), [qadha_puasa_screen.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/fiqh/presentation/screens/qadha_puasa_screen.dart) |
 | **TSK-307** | Modal Detail Artikel Fiqh + Rujukan Kitab & *Disclaimer* Etis | Medium | 1 Hari | `[x]` Selesai | [article_detail_sheet.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/fiqh/presentation/widgets/article_detail_sheet.dart) |
 | **TSK-308** | Pencatatan Otomatis Log Kueri ke Model `search_logs` | Medium | 1 Hari | `[x]` Selesai | [search_log_model.dart](file:///c:/Users/user/Documents/semester%207/mySiklus/lib/features/fiqh/data/models/search_log_model.dart) |
 
@@ -94,6 +94,6 @@ flowchart LR
 | **TSK-402** | Pengujian Kinerja NLP (20 Kueri Uji: Precision, Recall, F1-Score) | High | 2 Hari | `[ ]` | Bahan skripsi Bab 4 |
 | **TSK-403** | Ekspor & Visualisasi Data `search_logs` untuk Laporan Bab 4 | High | 1 Hari | `[ ]` | Bahan pembahasan bab 4 |
 | **TSK-404** | Pengujian Pengguna (SUS) kepada 20-30 Responden Muslimah | High | 3 Hari | `[ ]` | Kuesioner SUS |
-| **TSK-405** | Perbaikan Bug & Optimasi Performa UI (*Fluidity*) | Medium | 2 Hari | `[ ]` | Polish UX |
+| **TSK-405** | Perbaikan Bug & Optimasi Performa UI (*Fluidity*) | Medium | 2 Hari | `[x]` Selesai | Perbaikan bug *race condition* pada Reset Cache (`calendar_screen.dart`) dan *fallback* `startHaid` (`home_screen.dart`) telah diimplementasikan |
 | **TSK-406** | Build Rilis APK Android (`flutter build apk --release`) | High | 1 Hari | `[ ]` | Installer sidang |
 | **TSK-407** | Dokumentasi Teknis & Panduan Penggunaan Aplikasi | Medium | 1 Hari | `[ ]` | Lampiran skripsi |

@@ -29,7 +29,7 @@ mySiklus memposisikan diri pada **titik ekuilibrium (keseimbangan)**:
 | **Epistemologis & Etis** | Sistem Pakar Rule-Based / Naïve Bayes mengeluarkan klaim status otomatis. | Mengabaikan konsep dinamis *adat* wanita; vonis keliru membatalkan ibadah wajib. | Mengubah paradigma menjadi *Information Retrieval* (IR) & Triase Panduan; dilengkapi *ethical disclaimer*. |
 | **Fungsionalitas Data** | Pelacak hanya fokus pada siklus pendarahan (*start date* s.d. *end date* haid). | Masa suci tidak tercatat sebagai entitas mandiri; pengguna ragu menghitung jeda suci 15 hari. | Menjadikan status masa suci sebagai entitas aktif mandiri dengan visualisasi *real-time counter*. |
 | **Integrasi NLP & Time-Series** | NLP hanya diuji pada kotak pencarian statis fatwa/hadis web secara terpisah. | Anomali input siklus tidak terhubung dengan literatur hukum yang relevan. | Log harian dan pencarian teks terhubung; kueri keluhan memetakan artikel rujukan secara instan. |
-| **Privasi & Antarmuka** | Prototipe kampus sering memiliki UI kaku, minim enkripsi, dan tanpa isolasi data aman. | Data siklus intim rentan bocor; adopsi pengguna rendah akibat *User Experience* (UX) yang buruk. | Implementasi Supabase RLS, enkripsi sesi lokal, serta *Design System* modern (*dusty rose*, *sage green*). |
+| **Privasi & Antarmuka** | Prototipe kampus sering memiliki UI kaku, minim enkripsi, dan tanpa isolasi data aman. | Data siklus intim rentan bocor; adopsi pengguna rendah akibat *User Experience* (UX) yang buruk. | Implementasi Supabase RLS, enkripsi sesi lokal, serta *Design System* modern dengan tipografi **Nunito** (*Google Fonts*) dan palet pastel (*Dusty Rose* `#B5838D`, *Soft Lilac*, dan latar *Muted Lavender Gray* `#F4F3F6`). |
 
 ---
 
@@ -40,7 +40,7 @@ Sistem dibangun di atas arsitektur *Client-BaaS (Backend-as-a-Service)* mengguna
 ```mermaid
 graph TD
     subgraph Frontend Mobile [Flutter Mobile Client]
-        UI[UI Screens: Dashboard, Calendar, Search Fiqh, Profile]
+        UI[UI Screens: Home (home_screen.dart), Calendar, Search Fiqh & Qada' Puasa, Profile]
         SM[State Management: Riverpod]
         NLP_Local[NLP Module: Stemming + TF-IDF Vectorizer + Cosine Engine]
         SP[Local Storage: shared_preferences]
@@ -188,8 +188,8 @@ gantt
 * **Target Output:** Dokumen spesifikasi kebutuhan, *Entity Relationship Diagram* (ERD), dan *High-Fidelity Design* di Figma.
 * **Aktivitas:**
   1. Memvalidasi batasan fiqh darah wanita (Mazhab Syafi'i: batas minimal haid 24 jam, maksimal 15 hari, minimal suci 15 hari).
-  2. Merancang palet warna desain (*Dusty Rose*: `#D88A8A`, *Sage Green*: `#8FA89B`, *Soft Mauve*: `#9B7E8C`, *Cream Background*: `#FDFBF7`).
-  3. Menyusun komponen UI utama: Tombol Aksi Cepat ("Mulai Haid" / "Tandai Suci"), Kartu Status Harian, Kalender Siklus, Kotak Pencarian Fiqh.
+  2. Merancang palet warna desain dan tipografi **Nunito** (`google_fonts`): *Dusty Rose* (`#B5838D`), *Warm Pink* (`#E5989B`), *Soft Lilac* (`#E6E6FA`), *Muted Lavender Gray* (`#F4F3F6`), serta *Pastel Blue* (`#B3CDE0`) untuk aksen ikon.
+  3. Menyusun komponen UI utama: Tombol Aksi Cepat ("Catat Hari Pertama Haid" / "Catat Darah Berhenti (Masa Suci)"), Kartu Status Harian pada Beranda (`home_screen.dart`), Kalender Siklus, serta Halaman Panduan Fiqh (Pencarian FAQ & menu Grid termasuk **Qada' Puasa**).
 
 #### Minggu 2: Konfigurasi Proyek & Backend Supabase
 * **Target Output:** Lingkungan pengembangan terintegrasi, database live, dan autentikasi aktif.
@@ -199,12 +199,12 @@ gantt
   3. Eksekusi migrasi skema tabel (`users`, `cycles`, `fiqh_articles`, `search_logs`) beserta kebijakan *Row Level Security* (RLS).
   4. Implementasi alur registrasi, login, dan manajemen sesi lokal via `shared_preferences`.
 
-#### Minggu 3: Modul Pencatatan Siklus & Dashboard Real-Time
+#### Minggu 3: Modul Pencatatan Siklus & Beranda Real-Time (`home_screen.dart`)
 * **Target Output:** Fitur pencatatan haid dan masa suci berfungsi end-to-end.
 * **Aktivitas:**
   1. Pembuatan logika tombol "Mulai Haid": mencatat `start_date` ke tabel `cycles`.
   2. Pembuatan logika tombol "Tandai Suci": memperbarui `end_date`, menghitung `duration_haid`, dan secara otomatis mengaktifkan penghitungan hari masa suci berjalan.
-  3. Pengembangan komponen Dashboard yang menghitung selisih hari (*duration counter*) dengan *copywriting* netral: *"Kamu berada di Masa Suci Hari ke-X"*.
+  3. Pengembangan komponen Beranda (`lib/features/cycle/screens/home_screen.dart`) yang menghitung selisih hari (*duration counter*) dengan *copywriting* netral: *"Masa Suci Hari ke-X"* dan *"Status: Masa Suci Aktif"*.
   4. Penyusunan validasi data input untuk mencegah tumpang tindih tanggal (*overlapping dates*).
 
 #### Minggu 4: Visualisasi Kalender Riwayat & Modul Statistik
@@ -217,14 +217,15 @@ gantt
   3. Pembuatan layar riwayat siklus yang menampilkan daftar durasi haid bulan-bulan sebelumnya serta rata-rata siklus.
 
 #### Minggu 5: Kurasi Basis Pengetahuan Fiqh & Tokenisasi Teks
-* **Target Output:** Dataset 30–50 artikel fiqh terstruktur dan fungsi pra-pemrosesan teks.
+* **Target Output:** Dataset 12 artikel fiqh inti terstruktur dan fungsi pra-pemrosesan teks serta fitur interaktif Panduan Fiqh.
 * **Aktivitas:**
-  1. Pengumpulan dan kurasi artikel fiqh dari kitab rujukan (*Safinatun Najah*, *Fathul Qorib*, buku fikih wanita standar pesantren) yang mencakup topik:
+  1. Pengumpulan dan kurasi 12 artikel fiqh inti dari kitab rujukan (*Safinatun Najah*, *Fathul Qorib*, buku fikih wanita standar pesantren) pada `default_fiqh_corpus.dart` yang mencakup topik:
      * Tanda-tanda suci (*naqa'* dan *qashshah baidha'*).
      * Darah terputus-putus (*talfiq* vs *sahb*).
      * Batas maksimal 15 hari dan tata cara istihadhah.
      * Kewajiban mandi wajib dan qadha ibadah.
   2. Implementasi algoritma pembersihan teks (Case Folding, Regex Punctuation Stripper, Stopword Filter Indonesia, dan Stemmer).
+  3. Penambahan fitur interaktif **Qada' Puasa** (`qadha_puasa_screen.dart`) di dalam menu Grid halaman Panduan Fiqh (`fiqh_search_screen.dart`) untuk mencatat total hutang puasa, jumlah puasa yang sudah dibayar, dan sisa hutang puasa secara persisten via `shared_preferences`.
 
 #### Minggu 6: Implementasi Mesin Pencari NLP (TF-IDF & Cosine Similarity)
 * **Target Output:** Mesin pencarian pintar yang merespons pertanyaan pengguna dan mencatat log.
