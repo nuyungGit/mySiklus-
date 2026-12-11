@@ -6,10 +6,11 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData get lightTheme {
-    final baseTextTheme = GoogleFonts.plusJakartaSansTextTheme();
+    final baseTextTheme = GoogleFonts.nunitoTextTheme();
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: GoogleFonts.nunito().fontFamily,
       scaffoldBackgroundColor: const Color(0xFFF4F3F6),
       colorScheme: const ColorScheme.light(
         primary: Color(0xFFB5838D),
@@ -50,14 +51,14 @@ class AppTheme {
           letterSpacing: 0.2,
         ),
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        iconTheme: IconThemeData(color: Color(0xFFB5838D)),
-        titleTextStyle: TextStyle(
-          color: Color(0xFFB5838D),
+        iconTheme: const IconThemeData(color: Color(0xFFB5838D)),
+        titleTextStyle: GoogleFonts.nunito(
+          color: const Color(0xFFB5838D),
           fontSize: 20,
           fontWeight: FontWeight.bold,
         ),
@@ -78,7 +79,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(
+          textStyle: GoogleFonts.nunito(
             fontWeight: FontWeight.w600,
             fontSize: 15,
           ),
@@ -100,7 +101,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.sageGreen, width: 1.8),
         ),
-        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+        hintStyle: GoogleFonts.nunito(color: AppColors.textMuted, fontSize: 14),
       ),
     );
   }
