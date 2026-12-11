@@ -137,33 +137,70 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   /// Menutup siklus haid dan mengaktifkan masa suci berdasarkan tanggal yang dipilih pengguna (hari terakhir haid).
   /// Menghitung seluruh rentang hari haid (startDate s.d. lastHaidDate) secara inklusif (+1) sehingga tanggal akhir tepat sesuai yang ditekan pengguna (tidak minus 1 hari).
-  Future<void> catatSelesaiSuci(DateTime selectedDate) async {
+  Future<bool> catatSelesaiSuci(DateTime selectedDate) async {
     // Normalisasi tanggal yang dipilih user sebagai hari terakhir haid (inklusif, tepat sesuai pilihan)
     final lastHaidDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
     final prefs = await SharedPreferences.getInstance();
 
-    // 1. Dapatkan tanggal mulai haid yang dinormalisasi
-    DateTime startHaid = ongoingHaidStart != null
-        ? DateTime(ongoingHaidStart!.year, ongoingHaidStart!.month, ongoingHaidStart!.day)
-        : (riwayatHaid.isNotEmpty
-            ? DateTime(riwayatHaid.first.year, riwayatHaid.first.month, riwayatHaid.first.day)
-            : lastHaidDate);
+    // 1. Dapatkan tanggal mulai siklus haid aktif yang paling relevan
+    DateTime? startHaid;
+    if (ongoingHaidStart != null) {
+      startHaid = DateTime(ongoingHaidStart!.year, ongoingHaidStart!.month, ongoingHaidStart!.day);
+    } else {
+      final cycleState = ref.read(cycleProvider);
+      final activeOngoing = (cycleState.activeCycle != null && cycleState.activeCycle!.endDate == null)
+          ? cycleState.activeCycle
+          : cycleState.history.where((c) => c.endDate == null).firstOrNull;
 
-    if (startHaid.isAfter(lastHaidDate)) {
-      startHaid = lastHaidDate;
+      if (activeOngoing != null) {
+        startHaid = DateTime(
+          activeOngoing.startDate.year,
+          activeOngoing.startDate.month,
+          activeOngoing.startDate.day,
+        );
+      } else if (riwayatHaid.isNotEmpty) {
+        // Ambil awal rentang haid paling terakhir (berurutan mundur), bukan riwayatHaid.first yang paling lama
+        final setHaid = riwayatHaid.map((d) => DateTime(d.year, d.month, d.day)).toSet();
+        final sorted = setHaid.toList()..sort((a, b) => a.compareTo(b));
+        DateTime streakStart = sorted.last;
+        while (true) {
+          final prevDay = DateTime(streakStart.year, streakStart.month, streakStart.day - 1);
+          if (setHaid.contains(prevDay)) {
+            streakStart = prevDay;
+          } else {
+            break;
+          }
+        }
+        startHaid = streakStart;
+      }
     }
 
-    // 2. Bangun rentang tanggal haid lengkap dari startHaid s.d. lastHaidDate (inklusif tanggal yang ditekan pengguna)
+    if (startHaid == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Belum ada siklus haid aktif. Silakan catat hari pertama haid terlebih dahulu.'),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+      return false;
+    }
+
+    final DateTime resolvedStartHaid =
+        startHaid.isAfter(lastHaidDate) ? lastHaidDate : startHaid;
+
+    // 2. Bangun rentang tanggal haid lengkap dari resolvedStartHaid s.d. lastHaidDate (inklusif tanggal yang ditekan pengguna)
     final List<DateTime> listHariHaid = [];
-    DateTime cur = startHaid;
+    DateTime cur = resolvedStartHaid;
     while (!cur.isAfter(lastHaidDate)) {
       listHariHaid.add(cur);
       cur = DateTime(cur.year, cur.month, cur.day + 1);
     }
 
-    // 3. Pertahankan riwayat haid lama yang sebelum startHaid
+    // 3. Pertahankan riwayat haid lama yang sebelum resolvedStartHaid
     final existingOldHaid = riwayatHaid
-        .where((d) => DateTime(d.year, d.month, d.day).isBefore(startHaid))
+        .where((d) => DateTime(d.year, d.month, d.day).isBefore(resolvedStartHaid))
         .map((d) => DateTime(d.year, d.month, d.day))
         .toList();
     final updatedHaid = [...existingOldHaid, ...listHariHaid];
@@ -191,12 +228,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
 
     // 6. Simpan siklus ke cycleProvider (durasi inklusif: + 1)
-    final durationHaid = lastHaidDate.difference(startHaid).inDays + 1;
+    final durationHaid = lastHaidDate.difference(resolvedStartHaid).inDays + 1;
     await ref.read(cycleProvider.notifier).saveCycle(
-      startDate: startHaid,
+      startDate: resolvedStartHaid,
       endDate: lastHaidDate,
       durationHaid: durationHaid,
     );
+    return true;
   }
 
   /// Fungsi Save: Saat user menginput data haid, konversi List<DateTime> menjadi List<String>
@@ -565,8 +603,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     onPressed: () async {
                       Navigator.pop(bottomSheetContext);
                       if (isCurrentlyHaid) {
-                        await catatSelesaiSuci(selectedDate);
-                        if (mounted) {
+                        final saved = await catatSelesaiSuci(selectedDate);
+                        if (saved && mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               backgroundColor: AppColors.sageGreenDark,

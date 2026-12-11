@@ -299,6 +299,27 @@ class CycleNotifier extends StateNotifier<CycleState> {
       } catch (_) {}
     }
   }
+
+  /// Mengosongkan seluruh state siklus di memori (dan opsional di Supabase saat reset cache)
+  Future<void> resetAllCycles({bool clearCloud = false}) async {
+    state = const CycleState(
+      history: [],
+      activeCycle: null,
+      isLoading: false,
+    );
+
+    if (clearCloud) {
+      final user = SupabaseService.instance.currentUser;
+      if (user != null) {
+        try {
+          await SupabaseService.instance.client
+              .from(SupabaseService.tableCycles)
+              .delete()
+              .eq('user_id', user.id);
+        } catch (_) {}
+      }
+    }
+  }
 }
 
 final cycleProvider = StateNotifierProvider<CycleNotifier, CycleState>((ref) {

@@ -565,7 +565,7 @@ class _FiqhSearchScreenState extends State<FiqhSearchScreen> {
             ),
             _buildGridMenuItem(
               context: context,
-              title: 'Tracker Qadha Puasa',
+              title: "Qada' Puasa",
               subtitle: 'Hitung Hutang Puasa',
               icon: Icons.calculate_rounded,
               cardGradient: const [

@@ -6,6 +6,7 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/supabase_service.dart';
 import '../providers/cycle_provider.dart';
 
 class CalendarScreen extends ConsumerStatefulWidget {
@@ -127,13 +128,47 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           IconButton(
             icon: const Icon(Icons.delete),
             tooltip: 'Reset Cache',
-            onPressed: () {
-              SharedPreferences.getInstance().then((prefs) => prefs.clear());
+            onPressed: () async {
+              final isLoggedIn = SupabaseService.instance.currentUser != null;
+              bool clearCloud = false;
+
+              if (isLoggedIn) {
+                final decision = await showDialog<String>(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    title: const Text('Reset Data Siklus?'),
+                    content: const Text(
+                      'Anda sedang login. Hapus juga data siklus di akun cloud agar tidak dimuat ulang otomatis?',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, 'cancel'),
+                        child: const Text('Batal'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, 'local'),
+                        child: const Text('Lokal Saja'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, 'cloud'),
+                        child: const Text('Lokal & Cloud'),
+                      ),
+                    ],
+                  ),
+                );
+                if (decision == null || decision == 'cancel') return;
+                clearCloud = decision == 'cloud';
+              }
+
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.clear();
+              await ref.read(cycleProvider.notifier).resetAllCycles(clearCloud: clearCloud);
+
+              if (!context.mounted) return;
               setState(() {
                 riwayatHaid = [];
                 riwayatSuci = [];
               });
-              ref.read(cycleProvider.notifier).loadCycles();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Cache data riwayat haid berhasil direset.'),
